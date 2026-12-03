@@ -13,6 +13,8 @@ record PreviewResult:
     canonical_text: String
 
 function fix_file(path: String) -> FixResult:
+    if length of string trim path == 0:
+        return FixResult(has_error=true, error_message="Error: cannot read file: " + path, is_changed=false, lines_count=0)
     define content_opt: Optional<String> as read string from file path or else nothing
     if content_opt is nothing:
         return FixResult(has_error=true, error_message="Error: cannot read file: " + path, is_changed=false, lines_count=0)
@@ -32,6 +34,8 @@ function fix_file(path: String) -> FixResult:
     return FixResult(has_error=false, error_message="", is_changed=true, lines_count=num_lines)
 
 function preview_file(path: String) -> PreviewResult:
+    if length of string trim path == 0:
+        return PreviewResult(has_error=true, error_message="Error: cannot read file: " + path, canonical_text="")
     define content_opt: Optional<String> as read string from file path or else nothing
     if content_opt is nothing:
         return PreviewResult(has_error=true, error_message="Error: cannot read file: " + path, canonical_text="")

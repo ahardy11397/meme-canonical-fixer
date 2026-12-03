@@ -1,0 +1,26 @@
+use ../../lexer
+use ../../emitter
+use ../../fixer
+
+test make_spaces_and_large_emit_scale_test:
+    define s0: String as make_spaces(0)
+    assert length of string s0 == 0
+    define s4096: String as make_spaces(4096)
+    assert length of string s4096 == 4096
+
+    define lines: List<String> as empty List<String>
+    for i from 1 to 2000:
+        append ("define x" + text of i + ": Int as " + text of i) to lines
+    define big_src: String as (join lines with "\n") + "\n"
+    define toks: List<Token> as tokenize(big_src)
+    assert not token_has_error(toks)
+    define emitted: String as emit(toks)
+    assert emitted == big_src
+
+test whitespace_and_empty_paths_rejected_test:
+    define r1: FixResult as fix_file("")
+    assert r1.has_error == true
+    define r2: FixResult as fix_file("   \t  ")
+    assert r2.has_error == true
+    define p1: PreviewResult as preview_file("   ")
+    assert p1.has_error == true
